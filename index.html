@@ -109,8 +109,9 @@ a.sticker:hover .st b{color:var(--blue)}
 .s-battery{--r:-2deg;--y:4px;--z:1}
 .s-alarm{--r:4deg;--y:4px;--z:2;--tape:color-mix(in srgb,var(--blue) 34%,transparent);--tr:-2deg}
 .s-hmm{--r:-3.5deg;--y:-2px;--z:3;--tr:5deg}
+.s-mosq{--r:2.5deg;--y:6px;--z:2;--tape:color-mix(in srgb,var(--blue) 34%,transparent);--tr:-3deg}
 @media (max-width:900px){.tile,.tile.w3,.tile.w4{grid-column:span 6}.tile.addons{grid-template-columns:1fr}}
-@media (max-width:560px){.stickers{padding-top:22px}.stickers li{margin:7px 0;width:250px;--y:0px}.s-redmatic,.s-battery,.s-hmm{--x:-12px}.s-logic,.s-alarm{--x:12px}}
+@media (max-width:560px){.stickers{padding-top:22px}.stickers li{margin:7px 0;width:250px;--y:0px}.s-redmatic,.s-battery,.s-mosq{--x:-12px}.s-logic,.s-alarm,.s-hmm{--x:12px}}
 @media (prefers-reduced-motion:reduce){.stickers li{transition:none}.stickers li:hover,.stickers li:focus-within{transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg))}}
 
 .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:r;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}
@@ -266,6 +267,7 @@ footer .links a{color:var(--ink);text-decoration:none;font-weight:500}
       <li class="s-logic"><a class="sticker" href="https://github.com/openccu-lite/lite-addon-logic"><span class="chip"><img src="img/addon-logic.svg" alt="" width="34" height="34"></span><span class="st"><b>Logic</b><span data-i="ad_logic">Programme und Systemvariablen</span></span></a></li>
       <li class="s-battery"><a class="sticker" href="https://github.com/hobbyquaker/ccu-addon-battery"><span class="chip"><img src="img/addon-battery.svg" alt="" width="34" height="34"></span><span class="st"><b>Battery</b><span data-i="ad_battery">erkennt Batteriewechsel, zeigt Laufzeiten</span></span></a></li>
       <li class="s-alarm"><div class="sticker"><span class="chip"><img src="img/addon-alarm.svg" alt="" width="34" height="34"></span><span class="st"><b>Alarm</b><span data-i="ad_alarm">Alarmanlage mit Bereichen und Sirenen</span></span></div></li>
+      <li class="s-mosq"><a class="sticker" href="https://github.com/homematic-community/ccu-addon-mosquitto"><span class="chip"><img src="img/addon-mosquitto.svg" alt="" width="34" height="34"></span><span class="st"><b>Mosquitto</b><span data-i="ad_mosq">der MQTT-Broker direkt auf dem System</span></span></a></li>
       <li class="s-hmm"><a class="sticker" href="https://github.com/hobbyquaker/homematic-manager"><span class="chip"><img src="img/homematic-manager.png" alt="" width="34" height="34"></span><span class="st"><b>Homematic Manager</b><span data-i="ad_hmm">Geräte anlernen, einstellen und verknüpfen</span></span></a></li>
     </ul></div>
     <div class="tile w3"><span class="cat" data-i="b4w">Schlüssel</span><h3 data-i="b4h">Lokaler Schlüsselmodus</h3><p data-i="b4p">Auf Wunsch gehört der Schlüssel des HmIP-Netzes deinem System. Dann läuft HmIP ohne Internet. Am einfachsten bei einer Neuinstallation, sonst müssen HmIP-Geräte neu angelernt werden.</p></div>
@@ -396,7 +398,7 @@ c1:'How to switch',c2:'README on GitHub',
 a0:'Works with',a1:'Runs with your smart home.',a2:'The hub does the radio. Control and automate with whatever you like, several systems at once if you wish.',
 v0:'What is different',v1:'Less ballast. <span class="am">More insight.</span>',
 b1w:'Interface',b1h:'A present-day interface',b1p:'Newly built, fast and tidy, light and dark, in German and English. The status page shows which services and addons are subscribed to each interface and who sends how many radio commands, along with service messages and warnings with the way to fix them.',b1a:'The status page: the interfaces BidCos-RF, HmIP-RF and BidCos-Wired with the services and addons subscribed to them, below them the table of who sends how many radio commands',
-b2w:'Scope',b2h:'Addons as needed',b2p:'The system ships only what a hub needs. Everything else comes from the catalogue with one click: programs, Node-RED, MQTT, remote access.',b2m:'A few from the catalogue:',ad_redmatic:'Node-RED right on the system',ad_logic:'Programs and system variables',ad_battery:'spots battery changes, tracks battery life',ad_alarm:'alarm system with zones and sirens',ad_hmm:'pair, configure and link devices',
+b2w:'Scope',b2h:'Addons as needed',b2p:'The system ships only what a hub needs. Everything else comes from the catalogue with one click: programs, Node-RED, MQTT, remote access.',b2m:'A few from the catalogue:',ad_redmatic:'Node-RED right on the system',ad_logic:'Programs and system variables',ad_battery:'spots battery changes, tracks battery life',ad_alarm:'alarm system with zones and sirens',ad_hmm:'pair, configure and link devices',ad_mosq:'the MQTT broker right on the system',
 
 b4w:'Keys',b4h:'Local key mode',b4p:'If you wish, the key of the HmIP network belongs to your system. HmIP then runs without internet. Easiest on a fresh install; otherwise HmIP devices have to be paired again.',
 b5w:'Updates',b5h:'Verified updates',b5p:'An update is verified completely while the system is still running. A separate recovery system helps if something does get stuck.',
