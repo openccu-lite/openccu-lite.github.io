@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>openccu-lite</title>
+<meta name="description" content="openccu-lite: freie Firmware für Homematic-Zentralen. Ersetzt die Software deiner CCU3 oder OpenCCU durch ein schlankes, schnelles System mit moderner Oberfläche.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Layout: loud headline on a deep ground, the real interface as the picture, a bento of benefit tiles, then a three-stop rail for the switch. Dark is the lead theme. */
+:root{
+  --bg:#f2f4f7; --panel:#ffffff; --panel2:#e7ebf0; --ink:#10151c; --muted:#56616e; --line:#d5dbe3;
+  --blue:#0a78bd; --amber:#a86a00; --on:#ffffff; --glow:rgba(10,120,189,.16);
+  --display:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1117;--panel:#161b24;--panel2:#1e2531;--ink:#eef2f7;--muted:#97a3b3;--line:#283040;--blue:#52b4f2;--amber:#f2b552;--on:#08111a;--glow:rgba(82,180,242,.22);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1117;--panel:#161b24;--panel2:#1e2531;--ink:#eef2f7;--muted:#97a3b3;--line:#283040;--blue:#52b4f2;--amber:#f2b552;--on:#08111a;--glow:rgba(82,180,242,.22);color-scheme:dark}
+.d{display:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .d{display:block!important}:root:not([data-theme=light]) .l{display:none!important}}
+:root[data-theme=dark] .d{display:block!important}:root[data-theme=dark] .l{display:none!important}
+:root[data-theme=light] .d{display:none!important}:root[data-theme=light] .l{display:block!important}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.03em}
+h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.02;font-weight:700}
+h2{font-size:clamp(1.8rem,4.4vw,3.2rem);line-height:1.04;font-weight:600}
+h3{font-size:1.15rem;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+.tag{font:700 .95rem var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--blue)}
+.hero .tag{font-size:1.15rem}
+.hl{color:var(--blue)} .am{color:var(--amber)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:18px}
+.top img{height:28px;width:auto}
+.top nav{margin-left:auto;display:flex;gap:10px;align-items:center}
+.top nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem;padding:0 8px}
+.tog{font:500 .8rem var(--mono);background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;height:34px;min-width:42px;cursor:pointer}
+@media (max-width:640px){.top nav a.hide-s{display:none}}
+
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto 30%;height:90%;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:clamp(28px,6vw,80px) clamp(40px,6vw,80px)}
+.hero p.lead{font-size:clamp(1.05rem,1.5vw,1.25rem);color:var(--muted);max-width:32em;margin-top:24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;font:600 1rem var(--display);padding:14px 22px;border-radius:12px;text-decoration:none;background:var(--blue);color:var(--on);border:1px solid var(--blue)}
+.btn .dl-ic{flex:none;margin-right:10px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.screen{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);min-width:0}
+.screen img{width:100%;aspect-ratio:1280/760;object-fit:cover;object-position:top left}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;max-width:440px;justify-self:center}
+.phones>div{border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.phones>div:nth-child(2){margin-top:48px}
+.phones img{aspect-ratio:780/1560;object-fit:cover;object-position:top;width:100%}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.phones{max-width:340px}}
+
+section{padding-block:clamp(48px,7vw,96px)}
+.head{display:grid;gap:14px;max-width:46em;margin-bottom:clamp(26px,4vw,44px)}
+.head p{color:var(--muted)}
+
+.igband{background:var(--panel);border-block:1px solid var(--line)}
+.ig{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px 36px}
+.ig li{display:flex;gap:16px;align-items:flex-start;min-width:0}
+.ig-logo{flex:none;width:48px;height:48px;display:grid;place-items:center;text-decoration:none}
+.ig-logo img{width:48px;height:48px;object-fit:contain}
+.ig-mono span{display:grid;place-items:center;width:44px;height:44px;border:1.5px dashed var(--muted);border-radius:50%;font:500 .95rem var(--mono);color:var(--muted)}
+.ig-t{min-width:0}
+.ig-t p{color:var(--muted);font-size:.95rem;margin:2px 0 6px}
+.ig-how{font:500 .8rem var(--mono);text-decoration:none;letter-spacing:.02em}.ig-how::after{content:" ↗"}
+
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px;min-width:0;grid-column:span 2;overflow:hidden}
+.tile.w3{grid-column:span 3}.tile.w4{grid-column:span 4}
+.tile .cat{font:700 .9rem var(--display);color:var(--amber);letter-spacing:.05em;text-transform:uppercase}
+.tile p{color:var(--muted);font-size:.97rem}
+.tile .pic{margin:14px -26px -26px;border-top:1px solid var(--line)}
+.tile .pic img{width:100%;aspect-ratio:16/8;object-fit:cover;object-position:top left}
+.tile.w6{grid-column:span 6}
+.tile.ui>p{max-width:46em}
+.tile .pic picture{display:block}
+.tile.ui .pic img{aspect-ratio:auto;object-fit:fill}
+.tile.addons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:20px 40px;align-items:center}
+.addtxt{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tile .addmore{font:500 .78rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-top:6px}
+.stickers{list-style:none;margin:0;padding:18px 0 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;min-width:0}
+.stickers li{flex:0 0 auto;width:232px;max-width:100%;margin:3px -7px;position:relative;z-index:var(--z,1);transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg));transition:transform .22s ease}
+.stickers li:hover,.stickers li:focus-within{z-index:9;transform:translate(var(--x,0),calc(var(--y,0px) - 4px)) rotate(0deg) scale(1.04)}
+.sticker{position:relative;display:flex;gap:14px;align-items:center;padding:16px 18px;min-height:86px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 34px -18px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.18);color:var(--ink);text-decoration:none}
+.sticker::before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:18px;margin-left:-29px;border-radius:3px;background:var(--tape,color-mix(in srgb,var(--amber) 38%,transparent));transform:rotate(var(--tr,-4deg));opacity:.9}
+.chip{flex:none;width:52px;height:52px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(16,21,28,.1)}
+.chip img{width:36px;height:36px;object-fit:contain}
+.st{min-width:0;display:grid;gap:2px}
+.st b{font:600 1.02rem/1.2 var(--display);letter-spacing:-.01em}
+.st span{font-size:.84rem;line-height:1.35;color:var(--muted)}
+a.sticker .st b::after{content:" ↗";color:var(--blue);font:500 .8em var(--mono)}
+a.sticker:hover .st b{color:var(--blue)}
+.s-redmatic{--r:-5deg;--y:6px;--z:2}
+.s-logic{--r:3.5deg;--y:-8px;--z:3;--tape:color-mix(in srgb,var(--blue) 34%,transparent);--tr:3deg}
+.s-battery{--r:-2deg;--y:4px;--z:1}
+.s-alarm{--r:4deg;--y:4px;--z:2;--tape:color-mix(in srgb,var(--blue) 34%,transparent);--tr:-2deg}
+.s-hmm{--r:-3.5deg;--y:-2px;--z:3;--tr:5deg}
+@media (max-width:900px){.tile,.tile.w3,.tile.w4{grid-column:span 6}.tile.addons{grid-template-columns:1fr}}
+@media (max-width:560px){.stickers{padding-top:22px}.stickers li{margin:7px 0;width:250px;--y:0px}.s-redmatic,.s-battery,.s-hmm{--x:-12px}.s-logic,.s-alarm{--x:12px}}
+@media (prefers-reduced-motion:reduce){.stickers li{transition:none}.stickers li:hover,.stickers li:focus-within{transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg))}}
+
+.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:r;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}
+.rail>div{padding:28px;display:grid;gap:10px;align-content:start;border-left:1px solid var(--line);counter-increment:r;min-width:0}
+.rail>div:first-child{border-left:0}
+.rail>div::before{content:"0" counter(r);font:500 .85rem var(--mono);color:var(--on);background:var(--blue);border-radius:6px;padding:3px 8px;justify-self:start}
+.rail p{color:var(--muted);font-size:.96rem}.rail p b{color:var(--ink)}
+code{font:500 .85em var(--mono);background:var(--panel2);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+@media (max-width:820px){.rail{grid-template-columns:1fr}.rail>div{border-left:0;border-top:1px solid var(--line)}.rail>div:first-child{border-top:0}}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.pick button,.sub button{font:600 1rem var(--display);padding:13px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;flex:1 1 200px;text-align:left}
+.pick button[aria-pressed=true],.sub button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.sub{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.sub span{font:500 .8rem var(--mono);color:var(--muted);letter-spacing:.04em;margin-right:6px}
+.sub button{flex:0 1 auto;padding:9px 16px;font-size:.92rem}
+.rail p+p{margin-top:0}
+.dl{display:grid;gap:8px;min-height:156px;align-content:start}
+.dl .btn{justify-content:center;text-align:center;padding:13px 16px;font-size:.95rem;line-height:1.3}
+.dl-file{font-size:.85rem}.dl-file span{font:500 .8rem var(--mono);color:var(--muted);white-space:nowrap}
+.dl-sha{font:500 .8rem var(--mono);min-height:1.3em}
+.dur{font:500 .8rem/1.5 var(--mono);color:var(--amber)!important}
+.switch{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3.5vw,44px)}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.choices button{display:grid;gap:4px;justify-items:start;align-content:start;text-align:left;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-width:0;font:400 .85rem/1.35 var(--body);position:relative}
+.choices button b{font:600 1.05rem/1.25 var(--display);letter-spacing:-.01em}
+.choices button span{color:var(--muted)}
+.choices svg{width:34px;height:34px;margin-bottom:8px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.choices svg .dot{fill:currentColor;stroke:none}
+.choices button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--panel2))}
+.choices button[aria-pressed=true] svg{color:var(--blue)}
+.choices button[aria-pressed=true]::after{content:"";position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.way{margin-top:14px;border:1px solid var(--blue);border-radius:16px;padding:clamp(18px,2.6vw,30px);background:color-mix(in srgb,var(--blue) 5%,var(--panel))}
+.way-for{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font:500 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.way-for b{color:var(--blue);font-weight:500}
+.stack{display:grid;min-width:0}
+.stack>*{grid-area:1/1;visibility:hidden;min-width:0}
+.switch[data-sys=ccu3] .stack>[data-v=ccu3],.switch[data-sys=pi3] .stack>[data-v=pi3],.switch[data-sys=pi4] .stack>[data-v=pi4],.switch[data-sys=vm] .stack>[data-v=vm]{visibility:visible}
+.path{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;counter-reset:st}
+.path>li{counter-increment:st;position:relative;padding-top:50px;display:grid;gap:10px;align-content:start;min-width:0}
+.path>li::before{content:counter(st);position:absolute;top:0;left:0;width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--on);display:grid;place-items:center;font:500 .9rem var(--mono);z-index:1}
+.path>li::after{content:"";position:absolute;top:16px;left:34px;right:-32px;border-top:2px solid var(--line)}
+.path>li:last-child::after{display:none}
+.path p{color:var(--muted);font-size:.96rem}.path p b{color:var(--ink)}
+.stack.dl{min-height:0}
+.dl>div{display:grid;gap:8px;align-content:start}
+.dl .btn{min-height:4.1em;align-items:center}
+.dl-file{font-size:.85rem!important}
+.dl-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .8rem var(--mono)!important;min-height:1.5em}
+.switch .keep{margin-top:26px}
+@media (max-width:820px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.path{grid-template-columns:1fr;gap:26px 0}.path>li{padding-top:0;padding-left:50px}.path>li::after{top:34px;bottom:-26px;left:16px;right:auto;border-top:0;border-left:2px solid var(--line)}}
+.radio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px}
+.radio>div{min-width:0;display:grid;gap:4px;align-content:start}
+.radio svg{width:32px;height:32px;color:var(--blue);margin-bottom:8px}
+.radio .rnote{color:var(--muted);font-size:.88rem}
+.radio ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.radio li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.radio li code{background:var(--panel2);font-size:.84rem}
+.radio li span{font:500 .74rem var(--mono);color:var(--muted)}
+@media (max-width:900px){.radio{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.radio{grid-template-columns:1fr}}
+.keep{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px 36px;margin-top:30px}
+.keep h3{font-size:1rem}.keep p{color:var(--muted);font-size:.95rem}
+.keep .a h3{color:var(--blue)}.keep .b h3{color:var(--amber)}
+.small{color:var(--muted);font-size:.93rem;margin-top:24px;max-width:50em}
+
+.fit{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.fit>div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,3vw,34px);min-width:0}
+.fit h3{font-size:1.25rem}
+.fit .y h3{color:var(--blue)}.fit .n h3{color:var(--amber)}
+.fit ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.fit li{padding-left:28px;position:relative;color:var(--muted)}
+.fit li::before{position:absolute;left:0;top:-.08em;font:600 1.15rem var(--display)}
+.fit .y li::before{content:"+";color:var(--blue)}.fit .n li::before{content:"–";color:var(--amber)}
+.honest{background:var(--panel2);border-radius:24px;padding:clamp(24px,5vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px 56px}
+.honest ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.honest li{padding-left:26px;position:relative}
+.honest li::before{content:"×";position:absolute;left:0;top:-.05em;color:var(--amber);font:600 1.2rem var(--display)}
+.honest li span{color:var(--muted)}
+
+.final{text-align:left}
+.final .cta{margin-top:26px}
+footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);font-size:.9rem}
+footer .links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:18px}
+footer .links a{color:var(--ink);text-decoration:none;font-weight:500}
+.legal{font-size:.8rem;line-height:1.55;max-width:72em}
+.imp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr);gap:24px 56px;border-top:1px solid var(--line);padding-top:24px;margin-top:6px}
+.imp h2{font:600 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:10px}
+.imp p{font-size:.85rem;line-height:1.55}
+.imp p+p{margin-top:8px}
+.imp-sub{color:var(--muted)}
+#impressum,#datenschutz{scroll-margin-top:24px}
+#impressum:target h2{color:var(--blue)}
+@media (max-width:720px){.imp{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img class="l" src="img/logo-light.png" alt="openccu-lite"><img class="d" src="img/logo-dark.png" alt="openccu-lite">
+  <nav>
+    <a class="hide-s" href="#anbindung" data-i="n1">Anbindung</a>
+    <a class="hide-s" href="#funk" data-i="n5">Funk</a>
+    <a class="hide-s" href="#umstieg" data-i="n3">Umstieg</a>
+    <a class="hide-s" href="#passt" data-i="n4">Passt das zu mir?</a>
+    <a href="https://github.com/openccu-lite/openccu-lite">GitHub</a>
+    <button class="tog" data-act="lang" aria-label="Switch to English">EN</button>
+    <button class="tog" data-act="theme" aria-label="Hell/Dunkel">◐</button>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
+    <p class="tag" data-i="h0">Freie Firmware für Homematic-Zentralen</p>
+    <h1 data-i="h1" style="margin-top:16px">Gleiche Geräte.<br><span class="hl">Neue Zentrale.</span></h1>
+    <p class="lead" data-i="h2">openccu-lite ersetzt die Software deiner CCU3 oder OpenCCU durch ein schlankes, schnelles System mit einer klaren, modernen Oberfläche. Der Wechsel ist ein Update, angelernt bleibt alles.</p>
+    <div class="cta">
+      <a class="btn" href="#umstieg" data-i="c1">So steigst du um</a>
+      <a class="btn ghost" href="https://github.com/openccu-lite/openccu-lite" data-i="c2">README auf GitHub</a>
+    </div>
+  </div>
+  <div class="screen"><img class="l" src="img/65-bedienung-wohnzimmer.png" alt="Die Seite Bedienung mit dem Raum Wohnzimmer"><img class="d" src="img/65-bedienung-wohnzimmer-dunkel.png" alt="Die Seite Bedienung mit dem Raum Wohnzimmer"></div>
+</div></div>
+
+<section id="anbindung" class="igband"><div class="wrap">
+  <div class="head">
+    <p class="tag" data-i="a0">Anbindung</p>
+    <h2 data-i="a1">Läuft mit deinem Smart Home.</h2>
+    <p data-i="a2">Die Zentrale macht den Funk. Steuere und automatisiere, womit du willst, auch mit mehreren Systemen gleichzeitig.</p>
+  </div>
+  <ul class="ig">
+<li><a class="ig-logo" href="https://www.home-assistant.io/" title="Home Assistant"><img src="img/home-assistant.svg" alt="Home Assistant" width="48" height="48"></a><div class="ig-t"><h3>Home Assistant</h3><p data-i="ig_ha">Über die Integration Homematic(IP) Local und das Addon OpenCCU-Loom.</p><a class="ig-how" href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/umstieg.md#home-assistant-mit-homematicip-local" data-i="ig_how">So wird verbunden</a></div></li>
+<li><a class="ig-logo" href="https://www.iobroker.net/" title="ioBroker"><img src="img/iobroker.svg" alt="ioBroker" width="48" height="48"></a><div class="ig-t"><h3>ioBroker</h3><p data-i="ig_iob">Mit dem Adapter hm-rpc ab Version 4.3.0. Die Objekte bleiben erhalten.</p><a class="ig-how" href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/iobroker.de.md" data-i="ig_how">So wird verbunden</a></div></li>
+<li><a class="ig-logo" href="https://nodered.org/" title="Node-RED"><img src="img/node-red.svg" alt="Node-RED" width="48" height="48"></a><div class="ig-t"><h3>Node-RED</h3><p data-i="ig_nr">Als Addon RedMatic direkt auf dem System oder von einem anderen Rechner mit node-red-contrib-ccu.</p><a class="ig-how" href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/umstieg.md#6-angebundene-software" data-i="ig_how">So wird verbunden</a></div></li>
+<li><a class="ig-logo" href="https://mqtt.org/" title="MQTT"><img src="img/mqtt.svg" alt="MQTT" width="48" height="48"></a><div class="ig-t"><h3>MQTT</h3><p data-i="ig_mqtt2">Über MQTT, mit dem Addon deiner Wahl: <a href="https://github.com/hobbyquaker/hm2mqtt.js">hm2mqtt.js</a>, <a href="https://github.com/rdmtc/RedMatic">RedMatic</a> oder <a href="https://github.com/SukramJ/openccu-loom">OpenCCU-Loom</a>. Den Broker Eclipse Mosquitto™ gibt es ebenfalls als Addon.</p><a class="ig-how" href="https://mqtt.org/" data-i="ig_mqttl">Mehr über MQTT</a></div></li>
+<li><a class="ig-logo" href="https://github.com/hobbyquaker/homematic-manager" title="Homematic Manager"><img src="img/homematic-manager.png" alt="Homematic Manager" width="48" height="48"></a><div class="ig-t"><h3>Homematic Manager</h3><p data-i="ig_hmm">Geräte anlernen, einstellen und direkt verknüpfen, als Addon oder als Programm auf dem PC.</p><a class="ig-how" href="https://github.com/hobbyquaker/homematic-manager" data-i="ig_proj">Zum Projekt</a></div></li>
+<li><a class="ig-logo" href="https://github.com/SukramJ/openccu-loom" title="OpenCCU-Loom"><img src="img/openccu-loom.svg" alt="OpenCCU-Loom" width="48" height="48"></a><div class="ig-t"><h3>OpenCCU-Loom</h3><p data-i="ig_loom">Geräte verwalten und die Brücke zu Home Assistant, als Addon.</p><a class="ig-how" href="https://github.com/SukramJ/openccu-loom" data-i="ig_proj">Zum Projekt</a></div></li>
+</ul>
+
+</div></section>
+
+<section id="vorteile"><div class="wrap">
+  <div class="head">
+    <p class="tag" data-i="v0">Was anders ist</p>
+    <h2 data-i="v1">Weniger Ballast. <span class="am">Mehr Durchblick.</span></h2>
+  </div>
+  <div class="bento">
+    <div class="tile w6 ui"><span class="cat" data-i="b1w">Oberfläche</span><h3 data-i="b1h">Eine Oberfläche von heute</h3><p data-i="b1p">Neu entwickelt, schnell und aufgeräumt, hell und dunkel, auf Deutsch und Englisch. Die Statusseite zeigt, welche Dienste und Addons an den Schnittstellen angemeldet sind und wer wie viele Schreibbefehle per Funk sendet, dazu Servicemeldungen und Warnungen mit dem Weg zur Abhilfe.</p>
+      <div class="pic"><picture class="l"><source media="(max-width:640px)" srcset="img/05-status-hmip.png" width="400" height="456"><img src="img/05-status-komponenten.png" width="1280" height="748" alt="Die Statusseite: die Schnittstellen BidCos-RF, HmIP-RF und BidCos-Wired mit den Diensten und Addons, die bei ihnen angemeldet sind, darunter die Tabelle, wer wie viele Schreibbefehle per Funk sendet" data-ia="b1a" loading="lazy"></picture><picture class="d"><source media="(max-width:640px)" srcset="img/05-status-hmip-dunkel.png" width="400" height="456"><img src="img/05-status-komponenten-dunkel.png" width="1280" height="748" alt="Die Statusseite: die Schnittstellen BidCos-RF, HmIP-RF und BidCos-Wired mit den Diensten und Addons, die bei ihnen angemeldet sind, darunter die Tabelle, wer wie viele Schreibbefehle per Funk sendet" data-ia="b1a" loading="lazy"></picture></div></div>
+    <div class="tile w6 addons"><div class="addtxt"><span class="cat" data-i="b2w">Umfang</span><h3 data-i="b2h">Addons nach Bedarf</h3><p data-i="b2p">Das System bringt nur mit, was eine Zentrale braucht. Alles andere kommt mit einem Klick aus dem Katalog: Programme, Node-RED, MQTT, Fernzugriff.</p><p class="addmore" data-i="b2m">Eine Auswahl aus dem Katalog:</p></div>
+    <ul class="stickers">
+      <li class="s-redmatic"><a class="sticker" href="https://github.com/rdmtc/RedMatic"><span class="chip"><img src="img/addon-redmatic.png" alt="" width="34" height="34"></span><span class="st"><b>RedMatic</b><span data-i="ad_redmatic">Node-RED direkt auf dem System</span></span></a></li>
+      <li class="s-logic"><a class="sticker" href="https://github.com/openccu-lite/lite-addon-logic"><span class="chip"><img src="img/addon-logic.svg" alt="" width="34" height="34"></span><span class="st"><b>Logic</b><span data-i="ad_logic">Programme und Systemvariablen</span></span></a></li>
+      <li class="s-battery"><a class="sticker" href="https://github.com/hobbyquaker/ccu-addon-battery"><span class="chip"><img src="img/addon-battery.svg" alt="" width="34" height="34"></span><span class="st"><b>Battery</b><span data-i="ad_battery">erkennt Batteriewechsel, zeigt Laufzeiten</span></span></a></li>
+      <li class="s-alarm"><div class="sticker"><span class="chip"><img src="img/addon-alarm.svg" alt="" width="34" height="34"></span><span class="st"><b>Alarm</b><span data-i="ad_alarm">Alarmanlage mit Bereichen und Sirenen</span></span></div></li>
+      <li class="s-hmm"><a class="sticker" href="https://github.com/hobbyquaker/homematic-manager"><span class="chip"><img src="img/homematic-manager.png" alt="" width="34" height="34"></span><span class="st"><b>Homematic Manager</b><span data-i="ad_hmm">Geräte anlernen, einstellen und verknüpfen</span></span></a></li>
+    </ul></div>
+    <div class="tile w3"><span class="cat" data-i="b4w">Schlüssel</span><h3 data-i="b4h">Lokaler Schlüsselmodus</h3><p data-i="b4p">Auf Wunsch gehört der Schlüssel des HmIP-Netzes deinem System. Dann läuft HmIP ohne Internet. Am einfachsten bei einer Neuinstallation, sonst müssen HmIP-Geräte neu angelernt werden.</p></div>
+    <div class="tile w3"><span class="cat" data-i="b5w">Updates</span><h3 data-i="b5h">Geprüfte Updates</h3><p data-i="b5p">Ein Update wird vollständig geprüft, solange das System noch läuft. Ein eigenes Recovery-System hilft, wenn doch etwas klemmt.</p></div>
+    <div class="tile w3"><span class="cat" data-i="b6w">Sicherheit</span><h3 data-i="b6h">Abgeschottet und überprüfbar</h3><p data-i="b6p">Addons und Systemdienste laufen getrennt und mit eingeschränkten Rechten. Welche bekannten Schwachstellen eine Version betreffen, zeigt ein täglicher <a href="https://openccu-lite.github.io/openccu-lite/cve.html">CVE-Bericht</a>.</p></div>
+    <div class="tile w3"><span class="cat" data-i="b7w">Privatsphäre</span><h3 data-i="b7h">Keine Telemetrie</h3><p data-i="b7p">Das System meldet nichts nach Hause. Nach Updates sucht es nur, wenn du zugestimmt hast.</p></div>
+  </div>
+</div></section>
+
+<section id="funk" class="igband"><div class="wrap">
+  <div class="head">
+    <p class="tag" data-i="r0">Funkmodule</p>
+    <h2 data-i="r1">Dein Funkmodul läuft weiter.</h2>
+    <p data-i="r2">openccu-lite arbeitet mit diesen Funkmodulen und Gateways. Welches davon Homematic (BidCos-RF), Homematic IP und Wired bedient, legst du selbst fest, auch getrennt auf mehrere Module.</p>
+  </div>
+  <div class="radio">
+    <div><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="13" width="22" height="12" rx="2"/><path d="M9 13V8M13 13V8M17 13V8M21 13V8"/></svg>
+      <h3 data-i="r3h">Auf der Stiftleiste</h3><p class="rnote" data-i="r3n">direkt auf CCU3 oder Raspberry Pi</p>
+      <ul><li><code>RPI-RF-MOD</code></li><li><code>HM-MOD-RPI-PCB</code></li></ul></div>
+    <div><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="13" width="10" height="14" rx="2"/><path d="M13 13V6h6v7"/></svg>
+      <h3 data-i="r4h">Per USB</h3><p class="rnote" data-i="r4n">Sticks und Adapter für ein Funkmodul</p>
+      <ul><li><code>HmIP-RFUSB</code></li><li><code>HmIP-RFUSB-TK</code> <span data-i="r4a">nur HmIP</span></li><li><code>HM-CFG-USB-2</code> <span data-i="r4b">nur BidCos-RF</span></li><li><code>HB-RF-USB</code></li><li><code>HB-RF-USB-2</code></li></ul></div>
+    <div><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="4" width="8" height="7" rx="1.5"/><rect x="4" y="21" width="8" height="7" rx="1.5"/><rect x="20" y="21" width="8" height="7" rx="1.5"/><path d="M16 11v5M8 21v-5h16v5"/></svg>
+      <h3 data-i="r5h">Im Netzwerk</h3><p class="rnote" data-i="r5n">Funkplatine, Gateways und Access Points</p>
+      <ul><li><code>HB-RF-ETH</code></li><li><code>HM-LGW-O-TW-W-EU</code></li><li><code>HM-CFG-LAN</code></li><li><code>HmIP-HAP</code></li></ul></div>
+    <div><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h9c3 0 3 10 6 10h9M4 21h9c3 0 3-10 6-10h9"/></svg>
+      <h3 data-i="r6h">Wired</h3><p class="rnote" data-i="r6n">der Bus im Schaltschrank</p>
+      <ul><li><code>HMW-LGW-O-DR-GS-EU</code> <span>Homematic Wired</span></li><li><code>HmIPW-DRAP</code> <span>HmIP Wired</span></li></ul></div>
+  </div>
+  <p class="small"><a href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/radio.md" data-i="r7">Alle Funk-Einstellungen im Überblick</a> · <a href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/recommendations.de.md#funk" data-i="r8">Empfehlungen zum Funk</a></p>
+</div></section>
+
+<section id="umstieg"><div class="wrap">
+  <div class="switch" id="switch" data-sys="ccu3">
+    <p class="tag" data-i="u0">Umstieg</p>
+    <h2 data-i="u1" style="margin-top:12px">Welche Zentrale hast du?</h2>
+    <div class="choices" role="group" aria-label="Zentrale">
+      <button type="button" id="pick-ccu3" data-sys="ccu3" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="10" width="24" height="13" rx="4"/><circle cx="10" cy="16.5" r="1.6" class="dot"/><path d="M15 16.500h8"/></svg><b>CCU3</b><span data-i="p1s">die Zentrale von eQ-3</span></button>
+      <button type="button" id="pick-pi3" data-sys="pi3" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="2"/><rect x="9" y="12" width="7" height="7"/><path d="M21 11v3M21 17v3M24 11v3M24 17v3"/></svg><b>Raspberry Pi 3</b><span data-i="p2s">mit OpenCCU</span></button>
+      <button type="button" id="pick-pi4" data-sys="pi4" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="2"/><rect x="9" y="12" width="7" height="7"/><path d="M21 11v3M21 17v3M24 11v3M24 17v3"/></svg><b>Raspberry Pi 4</b><span data-i="p2s">mit OpenCCU</span></button>
+      <button type="button" id="pick-vm" data-sys="vm" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="8" rx="2"/><rect x="5" y="18" width="22" height="8" rx="2"/><circle cx="10" cy="10" r="1.3" class="dot"/><circle cx="10" cy="22" r="1.3" class="dot"/></svg><b data-i="p3">Virtuelle Maschine</b><span data-i="p3s">OpenCCU als VM</span></button>
+    </div>
+    <div class="way">
+      <p class="way-for"><span data-i="w0">Dein Weg mit</span> <div class="stack way-name"><div data-v="ccu3"><b id="way-ccu3"></b></div><div data-v="pi3"><b id="way-pi3"></b></div><div data-v="pi4"><b id="way-pi4"></b></div><div data-v="vm"><b id="way-vm"></b></div></div></p>
+      <ol class="path">
+        <li><h3 data-i="t1h">Sichern</h3><p data-i="t1p">In der alten WebUI unter <b>Einstellungen → Systemsteuerung → Sicherheit</b> ein Backup erstellen und die Datei aufbewahren.</p><div class="stack copy"><div data-v="ccu3"><p id="copy-ccu3"></p></div><div data-v="pi3"><p id="copy-pi3"></p></div><div data-v="pi4"><p id="copy-pi4"></p></div><div data-v="vm"><p id="copy-vm"></p></div></div></li>
+        <li><h3 data-i="t2h">Update einspielen</h3><div class="stack dl"><div data-v="ccu3"><a class="btn" id="dl-btn-ccu3" href="https://github.com/openccu-lite/openccu-lite/releases/latest"></a><p class="dl-file"><code id="dl-name-ccu3"></code></p><p class="dl-meta"><span id="dl-size-ccu3"></span><a id="dl-sha-ccu3" href="https://github.com/openccu-lite/openccu-lite/releases/latest"></a></p></div><div data-v="pi3"><a class="btn" id="dl-btn-pi3" href="https://github.com/openccu-lite/openccu-lite/releases/latest"></a><p class="dl-file"><code id="dl-name-pi3"></code></p><p class="dl-meta"><span id="dl-size-pi3"></span><a id="dl-sha-pi3" href="https://github.com/openccu-lite/openccu-lite/releases/latest"></a></p></div><div data-v="pi4"><a class="btn" id="dl-btn-pi4" href="https://github.com/openccu-lite/openccu-lite/releases/latest"></a><p class="dl-file"><code id="dl-name-pi4"></code></p><p class="dl-meta"><span id="dl-size-pi4"></span><a id="dl-sha-pi4" href="https://github.com/openccu-lite/openccu-lite/releases/latest"></a></p></div><div data-v="vm"><a class="btn" id="dl-btn-vm" href="https://github.com/openccu-lite/openccu-lite/releases/latest"></a><p class="dl-file"><code id="dl-name-vm"></code></p><p class="dl-meta"><span id="dl-size-vm"></span><a id="dl-sha-vm" href="https://github.com/openccu-lite/openccu-lite/releases/latest"></a></p></div></div><p data-i="t2p">Die Datei in der alten WebUI unter <b>Einstellungen → Systemsteuerung → Zentralen-Wartung</b> hochladen und <b>Update starten</b>.</p><div class="stack durs"><div data-v="ccu3"><p class="dur" id="dur-ccu3"></p></div><div data-v="pi3"><p class="dur" id="dur-pi3"></p></div><div data-v="pi4"><p class="dur" id="dur-pi4"></p></div><div data-v="vm"><p class="dur" id="dur-vm"></p></div></div></li>
+        <li><h3 data-i="t3h">Loslegen</h3><p data-i="t3p">Unter derselben Adresse einen Administrator anlegen. Danach hilft dir der Willkommens-Assistent, das System fertig einzurichten: Name, Funk, HmIP-Schlüssel und Backup. Programme und Systemvariablen übernimmt das Addon <b>Logic</b>.</p></li>
+      </ol>
+    </div>
+    <div class="keep">
+      <div class="a"><h3 data-i="k1h">Bleibt</h3><p data-i="k1p">Geräte, Schlüssel, Direktverknüpfungen, Namen, Räume, Gewerke, Gruppen.</p></div>
+      <div class="b"><h3 data-i="k2h">Mit Logic (Beta)</h3><p data-i="k2p">Programme und Systemvariablen. Programme mit Scripts kommen inaktiv an.</p></div>
+      <div><h3 data-i="k3h">Entfällt</h3><p data-i="k3p">Die alte WebUI, Homematic-Scripts und Addons, die auf die ReGa angewiesen sind.</p></div>
+    </div>
+  </div>
+  <div class="cta">
+    <a class="btn ghost" href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/umstieg.md" data-i="u4">Anleitung mit Bildern</a>
+    <a class="btn ghost" href="https://github.com/openccu-lite/openccu-lite/releases" data-i="u5">Alle Downloads</a>
+  </div>
+  <p class="small" data-i="u6">Zurück geht es mit der Kopie in Minuten, sonst über ein Update auf OpenCCU und dein Backup. Bleib beim Umstieg auf demselben Funkmodul.</p>
+</div></section>
+
+<section id="passt"><div class="wrap">
+  <div class="head">
+    <p class="tag" data-i="e0">Klartext</p>
+    <h2 data-i="e1">Passt das zu mir?</h2>
+    <p data-i="e2">openccu-lite lässt bewusst weg, was die klassische Zentrale ausmacht. Wer daran hängt, ist mit OpenCCU besser bedient.</p>
+  </div>
+  <div class="fit">
+    <div class="y"><h3 data-i="y0">Ja, wenn du …</h3><ul>
+      <li data-i="y1">deine Zentrale vor allem als Funkzentrale für Home Assistant, ioBroker oder Node-RED nutzt</li>
+      <li data-i="y2">eine klare, moderne Oberfläche willst, hell oder dunkel</li>
+      <li data-i="y3">nur installieren möchtest, was du wirklich verwendest</li>
+      <li data-i="y4">Wert auf Sicherheit und Privatsphäre legst</li>
+      <li data-i="y5">Homematic und Homematic IP auf getrennte Funkmodule legen willst</li>
+    </ul></div>
+    <div class="n"><h3 data-i="x0">Eher nicht, wenn du …</h3><ul>
+      <li data-i="x1">die klassische WebUI behalten möchtest: Es gibt sie nicht mehr, ebenso die Logikschicht dahinter (ReGa)</li>
+      <li data-i="x2">Homematic-Scripts nutzt und nicht in Logic, Node-RED, Home Assistant oder ioBroker nachbauen willst</li>
+      <li data-i="x3">auf CUxD, die XML-API oder andere Addons angewiesen bist, die die alte Logikschicht brauchen</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2 data-i="z1">Neugierig? Der Rest steht auf GitHub.</h2>
+  <div class="cta">
+    <a class="btn" href="https://github.com/openccu-lite/openccu-lite" data-i="c2">README auf GitHub</a>
+    <a class="btn ghost" href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/walkthrough/README.md" data-i="z2">Rundgang durch die Oberfläche</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="links">
+    <a href="https://github.com/openccu-lite/openccu-lite/releases">Downloads</a>
+    <a href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/switching.de.md" data-i="f2">Wechsel in beide Richtungen</a>
+    <a href="https://openccu-lite.github.io/openccu-lite/cve.html" data-i="f3">CVE-Bericht</a>
+    <a href="https://github.com/openccu-lite/openccu-lite/issues" data-i="f4">Fehler melden</a>
+    <a href="#impressum" data-i="f5">Impressum</a>
+    <a href="#datenschutz" data-i="f6">Datenschutz</a>
+  </div>
+  <div class="imp">
+    <div id="impressum">
+      <h2 data-i="im0">Impressum</h2>
+      <p class="imp-sub" data-i="im1">Angaben nach § 5 DDG</p>
+      <p>Sebastian Raff<br>Zedernweg 28<br>70597 Stuttgart</p>
+      <p><span data-i="im3">E-Mail</span>: <a href="mailto:hobbyquaker@gmail.com">hobbyquaker@gmail.com</a></p>
+      <p data-i="im4">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Sebastian Raff (Anschrift wie oben)</p>
+    </div>
+    <div id="datenschutz">
+      <h2 data-i="im6">Datenschutz</h2>
+      <p data-i="im7">Diese Seite setzt keine Cookies und verwendet kein Tracking. Sie liegt bei GitHub Pages (GitHub, Inc., USA); beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, siehe die <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>. Für den Download-Button fragt die Seite beim Laden die öffentliche GitHub-API nach der aktuellen Version; dabei erhält GitHub ebenfalls deine IP-Adresse. Schriften und Bilder liegen auf dieser Seite selbst. Deine Sprachwahl speichert dein Browser lokal, sie verlässt dein Gerät nicht. Verantwortlich ist der im Impressum Genannte. Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
+    </div>
+    <div>
+      <h2 data-i="im5">Rechtliche Hinweise</h2>
+      <p class="legal" data-i="legal">openccu-lite ist ein unabhängiges Open-Source-Projekt und ein Fork von OpenCCU. Es ist kein Produkt von eQ-3 und wird von keinem der hier genannten Unternehmen und Projekte unterstützt oder empfohlen. Homematic, CCU3 und alle anderen Namen und Logos gehören ihren jeweiligen Inhabern. Node-RED ist eine Marke der OpenJS Foundation, Eclipse Mosquitto eine Marke der Eclipse Foundation AISBL. Lizenz: Apache-2.0, die Komponenten von eQ-3 unter deren Bedingungen. Die Software wird ohne jede Garantie bereitgestellt.</p>
+    </div>
+  </div>
+
+</div></footer>
+<script>
+var EN={
+n1:'Works with',n3:'Switching',n4:'Is it for me?',h0:'Free firmware for Homematic hubs',
+h1:'Same devices.<br><span class="hl">New hub.</span>',
+h2:'openccu-lite replaces the software on your CCU3 or OpenCCU with a lean, fast system and a clear, modern interface. Switching is an update; everything stays paired.',
+c1:'How to switch',c2:'README on GitHub',
+a0:'Works with',a1:'Runs with your smart home.',a2:'The hub does the radio. Control and automate with whatever you like, several systems at once if you wish.',
+v0:'What is different',v1:'Less ballast. <span class="am">More insight.</span>',
+b1w:'Interface',b1h:'A present-day interface',b1p:'Newly built, fast and tidy, light and dark, in German and English. The status page shows which services and addons are subscribed to each interface and who sends how many radio commands, along with service messages and warnings with the way to fix them.',b1a:'The status page: the interfaces BidCos-RF, HmIP-RF and BidCos-Wired with the services and addons subscribed to them, below them the table of who sends how many radio commands',
+b2w:'Scope',b2h:'Addons as needed',b2p:'The system ships only what a hub needs. Everything else comes from the catalogue with one click: programs, Node-RED, MQTT, remote access.',b2m:'A few from the catalogue:',ad_redmatic:'Node-RED right on the system',ad_logic:'Programs and system variables',ad_battery:'spots battery changes, tracks battery life',ad_alarm:'alarm system with zones and sirens',ad_hmm:'pair, configure and link devices',
+
+b4w:'Keys',b4h:'Local key mode',b4p:'If you wish, the key of the HmIP network belongs to your system. HmIP then runs without internet. Easiest on a fresh install; otherwise HmIP devices have to be paired again.',
+b5w:'Updates',b5h:'Verified updates',b5p:'An update is verified completely while the system is still running. A separate recovery system helps if something does get stuck.',
+b6w:'Security',b6h:'Isolated and verifiable',b6p:'Addons and system services run separately with restricted rights. A daily <a href="https://openccu-lite.github.io/openccu-lite/cve.html">CVE report</a> shows which known vulnerabilities affect a version.',
+b7w:'Privacy',b7h:'No telemetry',b7p:'The system does not phone home. It checks for updates only once you have agreed.',
+r0:'Radio modules',r1:'Your radio module keeps working.',r2:'openccu-lite works with these radio modules and gateways. You decide which of them serves Homematic (BidCos-RF), Homematic IP and Wired, split across several modules if you like.',r3h:'On the pin header',r3n:'directly on the CCU3 or Raspberry Pi',r4h:'By USB',r4n:'sticks and adapters for a radio module',r4a:'HmIP only',r4b:'BidCos-RF only',r5h:'On the network',r5n:'radio board, gateways and access points',r6h:'Wired',r6n:'the bus in the cabinet',r7:'All radio settings at a glance',r8:'Recommendations on radio (German)',n5:'Radio',u0:'Switching',u1:'Which hub do you have?',p1s:'the hub made by eQ-3',p2s:'with OpenCCU',p3:'Virtual machine',p3s:'OpenCCU as a VM',w0:'Your way with',
+t1h:'Back up',t1p:'In the old WebUI under <b>Settings → Control panel → Security</b> create a backup and keep the file.',
+t2h:'Install the update',t2p:'Upload the file in the old WebUI under <b>Settings → Control panel → Central maintenance</b> and <b>start the update</b>.',
+t3h:'Get going',t3p:'Create an administrator at the same address. The welcome assistant then helps you finish setting up the system: its name, the radio, the HmIP key and the backup. The <b>Logic</b> addon takes over programs and system variables.',
+k1h:'Stays',k1p:'Devices, keys, direct links, names, rooms, functions, groups.',
+k2h:'With Logic (beta)',k2p:'Programs and system variables. Programs with scripts arrive inactive.',
+k3h:'Goes away',k3p:'The old WebUI, Homematic scripts and addons that depend on ReGa.',
+u4:'Guide with pictures (German)',u5:'All downloads',
+u6:'The copy takes you back within minutes; otherwise it is an update to OpenCCU plus your backup. Stay on the same radio module when switching.',
+e0:'Plain words',e1:'Is it for me?',e2:'openccu-lite deliberately leaves out what defines the classic hub. If you depend on that, OpenCCU serves you better.',
+y0:'Yes, if you …',y1:'use your hub mainly as the radio hub for Home Assistant, ioBroker or Node-RED',y2:'want a clear, modern interface, light or dark',y3:'want to install only what you really use',y4:'care about security and privacy',y5:'want Homematic and Homematic IP on separate radio modules',
+x0:'Rather not, if you …',x1:'want to keep the classic WebUI: it is gone, and so is the logic layer behind it (ReGa)',x2:'use Homematic scripts and do not want to rebuild them in Logic, Node-RED, Home Assistant or ioBroker',x3:'depend on CUxD, the XML-API or other addons that need the old logic layer',
+ig_mqtt2:'Over MQTT, with the addon of your choice: <a href="https://github.com/hobbyquaker/hm2mqtt.js">hm2mqtt.js</a>, <a href="https://github.com/rdmtc/RedMatic">RedMatic</a> or <a href="https://github.com/SukramJ/openccu-loom">OpenCCU-Loom</a>. The Eclipse Mosquitto™ broker is available as an addon too.',ig_mqttl:'More about MQTT',
+z1:'Curious? The rest is on GitHub.',z2:'Tour of the interface',
+f2:'Switching in both directions',f3:'CVE report',f4:'Report a problem',f5:'Legal notice',im0:'Legal notice',im1:'Information pursuant to § 5 DDG (German Digital Services Act)',im3:'Email',im4:'Responsible for the content under § 18 (2) MStV (German Interstate Media Treaty): Sebastian Raff (address as above)',im5:'Legal',im6:'Privacy',im7:'This page sets no cookies and uses no tracking. It is hosted on GitHub Pages (GitHub, Inc., USA); when you open it, GitHub processes technically necessary data such as your IP address, see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub\'s privacy statement</a>. For the download button the page asks the public GitHub API for the current version when it loads; GitHub receives your IP address for that as well. Fonts and images are served from this page itself. Your language choice is stored locally by your browser and does not leave your device. The person named in the legal notice is responsible. You have the right to access, rectification, erasure, restriction of processing and objection, and to lodge a complaint with a data protection supervisory authority.',f6:'Privacy'
+};
+
+var REL='https://github.com/openccu-lite/openccu-lite/releases/latest';
+var SYS={
+ccu3:{re:/^openccu-lite-aarch64-rpi3-\d+\.\d+\.\d+-ccu3\.tgz$/,pat:'openccu-lite-aarch64-rpi3-<Version>-ccu3.tgz',de:{n:'CCU3',f:'CCU3',copy:'Dazu eine Kopie: Das System herunterfahren und die SD-Karte am PC in eine Image-Datei lesen. Das ist der schnelle Weg zurück. <a href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/switching.de.md#zuerst-eine-kopie-des-ganzen-systems">So geht das unter Windows, macOS und Linux.</a>',dur:'Etwa 25 Minuten, auf einer langsamen Karte bis zu 40. Das System startet zweimal neu.'},en:{n:'CCU3',f:'CCU3',copy:'Plus a copy: shut the system down and read the SD card into an image file on a PC. That is the quick way back. <a href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/switching.md#a-copy-of-the-whole-system-first">How to do it on Windows, macOS and Linux.</a>',dur:'About 25 minutes, up to 40 on a slow card. The system restarts twice.'}},
+pi3:{re:/^openccu-lite-aarch64-rpi3-\d+\.\d+\.\d+\.zip$/,pat:'openccu-lite-aarch64-rpi3-<Version>.zip',de:{n:'Raspberry Pi 3',f:'Raspberry Pi 3',copy:'Dazu eine Kopie: Das System herunterfahren und die SD-Karte am PC in eine Image-Datei lesen. Das ist der schnelle Weg zurück. <a href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/switching.de.md#zuerst-eine-kopie-des-ganzen-systems">So geht das unter Windows, macOS und Linux.</a>',dur:'Etwa 20 bis 25 Minuten, auf einer langsamen Karte länger.'},en:{n:'Raspberry Pi 3',f:'Raspberry Pi 3',copy:'Plus a copy: shut the system down and read the SD card into an image file on a PC. That is the quick way back. <a href="https://github.com/openccu-lite/openccu-lite/blob/main/docs/switching.md#a-copy-of-the-whole-system-first">How to do it on Windows, macOS and Linux.</a>',dur:'About 20 to 25 minutes, longer on a slow card.'}},
+pi4:{re:/^openccu-lite-aarch64-rpi4-\d+\.\d+\.\d+\.zip$/,pat:'openccu-lite-aarch64-rpi4-<Version>.zip'},
+vm:{re:/^openccu-lite-x86_64-ova-\d+\.\d+\.\d+\.zip$/,pat:'openccu-lite-x86_64-ova-<Version>.zip',de:{n:'Virtuelle Maschine',f:'die VM',copy:'Dazu eine Kopie: Einen Snapshot der VM anlegen oder sie klonen. Das ist der schnelle Weg zurück.',dur:'Etwa 2 Minuten.'},en:{n:'Virtual machine',f:'the VM',copy:'Plus a copy: take a snapshot of the VM or clone it. That is the quick way back.',dur:'About 2 minutes.'}}
+};
+SYS.pi4.de=Object.assign({},SYS.pi3.de,{n:'Raspberry Pi 4',f:'Raspberry Pi 4',dur:'Etwa 10 Minuten.'});SYS.pi4.en=Object.assign({},SYS.pi3.en,{n:'Raspberry Pi 4',f:'Raspberry Pi 4',dur:'About 10 minutes.'});
+var release=null;
+function $(i){return document.getElementById(i)}
+function fill(){
+ var en=document.documentElement.lang==='en';
+ Object.keys(SYS).forEach(function(k){var s=SYS[k],x=s[en?'en':'de'],a=null,sha=null;
+  $('way-'+k).textContent=x.n;$('copy-'+k).innerHTML=x.copy;$('dur-'+k).textContent=x.dur;
+  if(release){release.assets.forEach(function(as){if(s.re.test(as.name))a=as});
+   if(a)release.assets.forEach(function(as){if(as.name===a.name+'.sha256')sha=as})}
+  var btn=$('dl-btn-'+k),sh=$('dl-sha-'+k);
+  if(a){var v=release.tag_name.replace(/^v/,'');
+   btn.href=a.browser_download_url;btn.innerHTML=DLI+'<span>'+(en?('Download openccu-lite '+v+' for '+x.f):('openccu-lite '+v+' für '+x.f+' herunterladen'))+'</span>';
+   $('dl-name-'+k).textContent=a.name;$('dl-size-'+k).textContent=Math.round(a.size/1e6)+' MB';
+   if(sha){sh.href=sha.browser_download_url;sh.textContent=en?'Checksum (.sha256)':'Prüfsumme (.sha256)'}else{sh.textContent=''}
+  }else{
+   btn.href=REL;btn.innerHTML=DLI+'<span>'+(en?('Download the latest version for '+x.f):('Aktuelle Version für '+x.f+' herunterladen'))+'</span>';
+   $('dl-name-'+k).textContent=s.pat;$('dl-size-'+k).textContent='';sh.textContent=''}
+ })}
+var DLI='<svg class="dl-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
+function pick(k){$('switch').setAttribute('data-sys',k);
+ document.querySelectorAll('.choices button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.sys===k?'true':'false')})}
+document.querySelectorAll('.choices button').forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.sys)})});
+document.addEventListener('langchange',fill);fill();
+try{fetch('https://api.github.com/repos/openccu-lite/openccu-lite/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+ .then(function(j){if(j&&j.tag_name&&!j.prerelease&&!j.draft&&Array.isArray(j.assets)){release=j;fill()}})
+ .catch(function(){})}catch(e){}
+(function(){
+var r=document.documentElement;
+Object.assign(EN,{
+ig_ha:'Through the Homematic(IP) Local integration and the OpenCCU-Loom addon.',
+ig_iob:'With the hm-rpc adapter, version 4.3.0 or newer. Your objects stay as they are.',
+ig_nr:'As the RedMatic addon on the system itself, or from another machine with node-red-contrib-ccu.',
+ig_mqtt:'With the hm2mqtt.js addon. The Eclipse Mosquitto™ broker is available as an addon too.',
+ig_hmm:'Pair, configure and link devices, as an addon or as a desktop program.',
+ig_loom:'Manage devices and bridge to Home Assistant, as an addon.',
+ig_how:'How to connect',ig_proj:'Project page',
+legal:'openccu-lite is an independent open-source project and a fork of OpenCCU. It is not a product of eQ-3 and is not supported or endorsed by any of the companies and projects named here. Homematic, CCU3 and all other names and logos belong to their respective owners. Node-RED is a trademark of the OpenJS Foundation, Eclipse Mosquitto a trademark of Eclipse Foundation AISBL. Licence: Apache-2.0, the eQ-3 components under their own terms. The software is provided without warranty of any kind.'
+});
+function isDark(){var t=r.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function setLang(l){r.lang=l;
+document.querySelectorAll('[data-i]').forEach(function(e){if(e.__de===undefined)e.__de=e.innerHTML;var k=e.getAttribute('data-i');e.innerHTML=(l==='en'&&EN[k]!==undefined)?EN[k]:e.__de});
+document.querySelectorAll('[data-ia]').forEach(function(e){if(e.__dea===undefined)e.__dea=e.alt;var k=e.getAttribute('data-ia');e.alt=(l==='en'&&EN[k]!==undefined)?EN[k]:e.__dea});
+document.querySelectorAll('[data-act=lang]').forEach(function(b){b.textContent=l==='de'?'EN':'DE';b.setAttribute('aria-label',l==='de'?'Switch to English':'Auf Deutsch umschalten')});
+try{localStorage.setItem('lang',l)}catch(e){}
+document.dispatchEvent(new CustomEvent('langchange',{detail:l}))}
+document.querySelectorAll('[data-act=theme]').forEach(function(b){b.addEventListener('click',function(){r.setAttribute('data-theme',isDark()?'light':'dark')})});
+document.querySelectorAll('[data-act=lang]').forEach(function(b){b.addEventListener('click',function(){setLang(r.lang==='de'?'en':'de')})});
+var l='de';try{l=localStorage.getItem('lang')||'de'}catch(e){}
+if(location.hash==='#en')l='en';
+if(l==='en')setLang('en');
+})();
+
+</script>
+</body>
+</html>
